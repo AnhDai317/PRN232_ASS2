@@ -1,0 +1,6 @@
+@eBookStore_HostAddress = http://localhost:5081
+
+GET {{eBookStore_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

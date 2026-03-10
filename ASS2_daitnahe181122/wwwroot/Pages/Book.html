@@ -1,0 +1,648 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Sách - eBookStore</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        body {
+            background: #f0f2f5;
+        }
+
+        .page-header {
+            background: #1e3a5f;
+            color: white;
+            padding: 16px 30px;
+            margin-bottom: 24px;
+        }
+
+            .page-header h2 {
+                margin: 0;
+                font-size: 1.4rem;
+            }
+
+        /* Form panel */
+        .form-panel {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+            padding: 20px;
+            height: fit-content;
+        }
+
+            .form-panel h5 {
+                color: #1e3a5f;
+                font-weight: 700;
+                border-bottom: 2px solid #1e3a5f;
+                padding-bottom: 8px;
+                margin-bottom: 16px;
+            }
+
+        .form-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 3px;
+        }
+
+        /* Section divider inside form */
+        .form-section {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+            border-top: 1px solid #e0e0e0;
+            padding-top: 10px;
+            margin: 14px 0 10px;
+        }
+
+        /* Table panel */
+        .table-panel {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .table-panel-header {
+            background: #1e3a5f;
+            color: white;
+            padding: 12px 18px;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .book-table {
+            margin: 0;
+            font-size: 0.83rem;
+        }
+
+            .book-table thead th {
+                background: #f8f9fa;
+                font-size: 0.75rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                color: #555;
+                border-bottom: 2px solid #dee2e6;
+                white-space: nowrap;
+                padding: 9px 10px;
+            }
+
+            .book-table tbody td {
+                padding: 8px 10px;
+                vertical-align: middle;
+            }
+
+            .book-table tbody tr:hover {
+                background: #f5f8ff;
+            }
+
+        /* Badges */
+        .badge-type {
+            background: #e8f0fe;
+            color: #1a56db;
+            border-radius: 4px;
+            padding: 2px 8px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .price-cell {
+            font-weight: 600;
+            color: #c0392b;
+            white-space: nowrap;
+        }
+
+        .authors-cell {
+            max-width: 160px;
+        }
+
+        .notes-cell {
+            max-width: 150px;
+            font-size: 0.78rem;
+            color: #666;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Search bar */
+        .search-wrap {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+            padding: 14px 18px;
+            margin-bottom: 18px;
+        }
+
+        /* Modal */
+        .modal-header {
+            background: #1e3a5f;
+            color: white;
+        }
+
+            .modal-header .btn-close {
+                filter: invert(1);
+            }
+
+        .modal-title {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .modal-body {
+            background: #fafafa;
+        }
+
+            .modal-body .form-label {
+                font-size: 0.82rem;
+                font-weight: 600;
+                color: #444;
+            }
+
+        .modal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 12px;
+        }
+
+            .modal-grid .full {
+                grid-column: 1 / -1;
+            }
+    </style>
+</head>
+<body>
+
+    <div class="page-header">
+        <h2>📚 Quản lý Sách — eBookStore</h2>
+    </div>
+
+    <div class="container-fluid px-4">
+
+        <!-- Search -->
+        <div class="search-wrap">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-9">
+                    <input type="text" id="searchInput" class="form-control form-control-sm"
+                           placeholder="🔍  Tìm theo tiêu đề sách hoặc email tác giả...">
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-success btn-sm w-100" onclick="searchBooks()">Tìm kiếm</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+
+            <!-- ══ FORM ══ -->
+            <div class="col-xl-3 col-lg-4">
+                <div class="form-panel">
+                    <h5 id="formTitle">➕ Thêm sách mới</h5>
+                    <input type="hidden" id="bookId" value="0">
+
+                    <div class="mb-2">
+                        <label class="form-label">Tiêu đề <span class="text-danger">*</span></label>
+                        <input type="text" id="title" class="form-control form-control-sm">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Loại sách</label>
+                        <input type="text" id="type" class="form-control form-control-sm" placeholder="Programming, Business...">
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label">Nhà xuất bản <span class="text-danger">*</span></label>
+                        <div class="input-group input-group-sm">
+                            <select id="pub_id" class="form-select">
+                                <option value="">-- Chọn NXB --</option>
+                            </select>
+                            <button class="btn btn-outline-success" type="button"
+                                    data-bs-toggle="modal" data-bs-target="#publisherModal">
+                                ＋
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label">Tác giả <span class="text-danger">*</span></label>
+                        <div class="input-group input-group-sm">
+                            <select id="author_ids" class="form-select" multiple style="height:90px;"></select>
+                            <button class="btn btn-outline-success" type="button"
+                                    data-bs-toggle="modal" data-bs-target="#authorModal">
+                                ＋
+                            </button>
+                        </div>
+                        <small class="text-muted" style="font-size:0.72rem;">Giữ Ctrl / Cmd để chọn nhiều.</small>
+                    </div>
+
+                    <!-- Thông tin kinh doanh -->
+                    <div class="form-section">Thông tin kinh doanh</div>
+
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label">Giá</label>
+                            <input type="text" id="priceDisplay" class="form-control form-control-sm"
+                                   placeholder="0" oninput="formatPrice(this)">
+                            <input type="hidden" id="price">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Ứng trước (advance)</label>
+                            <input type="text" id="advanceDisplay" class="form-control form-control-sm"
+                                   placeholder="0" oninput="formatAdvance(this)">
+                            <input type="hidden" id="advance">
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label">Bản quyền % (royalty)</label>
+                            <input type="number" id="royalty" class="form-control form-control-sm"
+                                   placeholder="0" min="0" max="100">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Doanh số (ytd_sales)</label>
+                            <input type="number" id="ytd_sales" class="form-control form-control-sm"
+                                   placeholder="0" min="0">
+                        </div>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label">Ngày xuất bản</label>
+                        <input type="date" id="published_date" class="form-control form-control-sm">
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label">Ghi chú (notes)</label>
+                        <textarea id="notes" class="form-control form-control-sm" rows="2"
+                                  placeholder="Mô tả ngắn về sách..."></textarea>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="button" class="btn btn-primary btn-sm flex-fill"
+                                onclick="saveBook()">
+                            💾 Lưu
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm"
+                                onclick="resetForm()">
+                            Hủy
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══ TABLE ══ -->
+            <div class="col-xl-9 col-lg-8">
+                <div class="table-panel">
+                    <div class="table-panel-header">📋 Danh sách Sách</div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover book-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tiêu đề</th>
+                                    <th>Loại</th>
+                                    <th>NXB</th>
+                                    <th>Tác giả</th>
+                                    <th>Giá</th>
+                                    <th>Advance</th>
+                                    <th>Royalty%</th>
+                                    <th>YTD Sales</th>
+                                    <th>Ngày XB</th>
+                                    <th>Ghi chú</th>
+                                    <th>Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ══ MODAL: NXB ══ -->
+    <div class="modal fade" id="publisherModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">🏢 Thêm Nhà xuất bản mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-3">
+                    <div class="modal-grid">
+                        <div class="mb-2 full">
+                            <label class="form-label">Tên NXB <span class="text-danger">*</span></label>
+                            <input type="text" id="newPubName" class="form-control form-control-sm">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Thành phố</label>
+                            <input type="text" id="newPubCity" class="form-control form-control-sm">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Bang / Tỉnh (state)</label>
+                            <input type="text" id="newPubState" class="form-control form-control-sm" placeholder="HN, HCM...">
+                        </div>
+                        <div class="mb-2 full">
+                            <label class="form-label">Quốc gia</label>
+                            <input type="text" id="newPubCountry" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="savePublisher()">💾 Lưu NXB</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ MODAL: TÁC GIẢ ══ -->
+    <div class="modal fade" id="authorModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">✍️ Thêm Tác giả mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-3">
+                    <div class="modal-grid">
+                        <div class="mb-2">
+                            <label class="form-label">Họ <span class="text-danger">*</span></label>
+                            <input type="text" id="newAuthLastName" class="form-control form-control-sm">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Tên <span class="text-danger">*</span></label>
+                            <input type="text" id="newAuthFirstName" class="form-control form-control-sm">
+                        </div>
+                        <div class="mb-2 full">
+                            <label class="form-label">Email <span class="text-danger">*</span></label>
+                            <input type="email" id="newAuthEmail" class="form-control form-control-sm">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Số điện thoại</label>
+                            <input type="text" id="newAuthPhone" class="form-control form-control-sm" placeholder="0987654321">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Mã ZIP</label>
+                            <input type="text" id="newAuthZip" class="form-control form-control-sm" placeholder="10000">
+                        </div>
+                        <div class="mb-2 full">
+                            <label class="form-label">Địa chỉ</label>
+                            <input type="text" id="newAuthAddress" class="form-control form-control-sm">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Thành phố</label>
+                            <input type="text" id="newAuthCity" class="form-control form-control-sm">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Bang / Tỉnh (state)</label>
+                            <input type="text" id="newAuthState" class="form-control form-control-sm" placeholder="HN, HCM...">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng</button>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="saveAuthor()">💾 Lưu Tác giả</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const apiBooks = '/api/Books';
+        const apiPublishers = '/api/Publishers';
+        const apiAuthors = '/api/Authors';
+
+        $(document).ready(function () {
+            loadBooks();
+            loadPublishers();
+            loadAuthors();
+            $('#searchInput').on('keydown', e => { if (e.key === 'Enter') searchBooks(); });
+        });
+
+        // ── FORMAT SỐ (dấu chấm phân cách, không có ký hiệu tiền) ──
+        function makeFormatter(displayId, hiddenId) {
+            return function (input) {
+                let raw = input.value.replace(/\D/g, '');
+                $(hiddenId).val(raw);
+                input.value = raw === '' ? '' : parseInt(raw).toLocaleString('vi-VN');
+            };
+        }
+        const formatPrice = makeFormatter('#priceDisplay', '#price');
+        const formatAdvance = makeFormatter('#advanceDisplay', '#advance');
+
+        // ── BOOKS ──
+        function loadBooks() {
+            $.ajax({ url: apiBooks, type: 'GET', success: renderTable });
+        }
+
+        function renderTable(books) {
+            if (!books || books.length === 0) {
+                $('#bookTableBody').html(
+                    '<tr><td colspan="12" class="text-center text-danger fw-bold py-4">Không tìm thấy cuốn sách nào!</td></tr>'
+                );
+                return;
+            }
+            let html = '';
+            $.each(books, function (i, b) {
+                let pubName = b.publisher ? b.publisher.publisher_name : '';
+                let authors = b.bookAuthors
+                    ? b.bookAuthors.filter(ba => ba.author)
+                        .map(ba => `${ba.author.first_name} ${ba.author.last_name}`)
+                        .join('<br>')
+                    : '';
+                let price = b.price != null ? parseInt(b.price).toLocaleString('vi-VN') : '';
+                let advance = b.advance != null ? parseInt(b.advance).toLocaleString('vi-VN') : '';
+                let pubDate = b.published_date ? b.published_date.substring(0, 10) : '';
+                let typeBadge = b.type ? `<span class="badge-type">${b.type}</span>` : '';
+
+                html += `<tr>
+                    <td>${b.book_id}</td>
+                    <td><strong>${b.title}</strong></td>
+                    <td>${typeBadge}</td>
+                    <td>${pubName}</td>
+                    <td class="authors-cell">${authors}</td>
+                    <td class="price-cell text-end">${price}</td>
+                    <td class="text-end">${advance}</td>
+                    <td class="text-center">${b.royalty ?? ''}</td>
+                    <td class="text-center">${b.ytd_sales ?? ''}</td>
+                    <td>${pubDate}</td>
+                    <td class="notes-cell" title="${b.notes || ''}">${b.notes || ''}</td>
+                    <td>
+                        <button class="btn btn-warning btn-sm" onclick="editBook(${b.book_id})">Sửa</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteBook(${b.book_id})">Xóa</button>
+                    </td>
+                </tr>`;
+            });
+            $('#bookTableBody').html(html);
+        }
+
+        function searchBooks() {
+            let keyword = $('#searchInput').val().trim();
+            if (keyword === '') { loadBooks(); return; }
+            $.ajax({
+                url: apiBooks + '/Search', type: 'GET', data: { query: keyword },
+                success: renderTable,
+                error: () => $('#bookTableBody').html(
+                    '<tr><td colspan="12" class="text-center text-danger">Lỗi kết nối máy chủ!</td></tr>'
+                )
+            });
+        }
+
+        function saveBook() {
+            let id = parseInt($('#bookId').val());
+            let selectedAuthors = $('#author_ids').val() || [];
+
+            let bookData = {
+                book_id: id,
+                title: $('#title').val(),
+                type: $('#type').val(),
+                pub_id: parseInt($('#pub_id').val()),
+                price: parseFloat($('#price').val()) || 0,
+                advance: parseFloat($('#advance').val()) || 0,
+                royalty: parseInt($('#royalty').val()) || 0,
+                ytd_sales: parseInt($('#ytd_sales').val()) || 0,
+                notes: $('#notes').val() || '',
+                published_date: $('#published_date').val() || new Date().toISOString(),
+                author_ids: selectedAuthors.map(a => parseInt(a))
+            };
+
+            let ajaxType = id === 0 ? 'POST' : 'PUT';
+            let ajaxUrl = id === 0 ? apiBooks : `${apiBooks}/${id}`;
+
+            $.ajax({
+                url: ajaxUrl, type: ajaxType,
+                contentType: 'application/json',
+                data: JSON.stringify(bookData),
+                success: function () {
+                    alert(id === 0 ? 'Thêm sách thành công!' : 'Cập nhật thành công!');
+                    resetForm(); loadBooks();
+                },
+                error: function (err) {
+                    alert('Lỗi khi lưu sách. Vui lòng kiểm tra lại thông tin.');
+                    console.log(err);
+                }
+            });
+        }
+
+        function editBook(id) {
+            $.ajax({
+                url: apiBooks + '/' + id, type: 'GET',
+                success: function (b) {
+                    $('#formTitle').text('✏️ Cập nhật sách #' + b.book_id);
+                    $('#bookId').val(b.book_id);
+                    $('#title').val(b.title);
+                    $('#type').val(b.type);
+                    $('#pub_id').val(b.pub_id);
+                    $('#price').val(b.price);
+                    $('#priceDisplay').val(b.price != null ? parseInt(b.price).toLocaleString('vi-VN') : '');
+                    $('#advance').val(b.advance);
+                    $('#advanceDisplay').val(b.advance != null ? parseInt(b.advance).toLocaleString('vi-VN') : '');
+                    $('#royalty').val(b.royalty);
+                    $('#ytd_sales').val(b.ytd_sales);
+                    $('#notes').val(b.notes);
+                    if (b.published_date) $('#published_date').val(b.published_date.substring(0, 10));
+                    if (b.bookAuthors) $('#author_ids').val(b.bookAuthors.map(ba => ba.author_id));
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            });
+        }
+
+        function deleteBook(id) {
+            if (!confirm('Bạn chắc chắn muốn xóa cuốn sách này không?')) return;
+            $.ajax({
+                url: apiBooks + '/' + id, type: 'DELETE',
+                success: loadBooks,
+                error: () => alert('Lỗi khi xóa sách!')
+            });
+        }
+
+        function resetForm() {
+            $('#formTitle').text('➕ Thêm sách mới');
+            $('#bookId').val('0');
+            $('#title, #type, #published_date, #notes').val('');
+            $('#pub_id').val('');
+            $('#author_ids').val([]);
+            $('#price, #priceDisplay, #advance, #advanceDisplay').val('');
+            $('#royalty, #ytd_sales').val('');
+        }
+
+        // ── PUBLISHERS ──
+        function loadPublishers() {
+            $.ajax({
+                url: apiPublishers, type: 'GET',
+                success: function (data) {
+                    let html = '<option value="">-- Chọn NXB --</option>';
+                    data.forEach(p => html += `<option value="${p.pub_id}">${p.publisher_name}</option>`);
+                    $('#pub_id').html(html);
+                }
+            });
+        }
+
+        function savePublisher() {
+            let pubData = {
+                publisher_name: $('#newPubName').val(),
+                city: $('#newPubCity').val() || '',
+                state: $('#newPubState').val() || '',
+                country: $('#newPubCountry').val() || ''
+            };
+            $.ajax({
+                url: apiPublishers, type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(pubData),
+                success: function () {
+                    bootstrap.Modal.getInstance(document.getElementById('publisherModal')).hide();
+                    alert('Thêm Nhà xuất bản thành công!');
+                    $('#newPubName, #newPubCity, #newPubState, #newPubCountry').val('');
+                    loadPublishers();
+                },
+                error: () => alert('Lỗi khi thêm Nhà xuất bản!')
+            });
+        }
+
+        // ── AUTHORS ──
+        function loadAuthors() {
+            $.ajax({
+                url: apiAuthors, type: 'GET',
+                success: function (data) {
+                    let html = '';
+                    data.forEach(a => html += `<option value="${a.author_id}">${a.first_name} ${a.last_name} (${a.email_address})</option>`);
+                    $('#author_ids').html(html);
+                }
+            });
+        }
+
+        function saveAuthor() {
+            let authData = {
+                last_name: $('#newAuthLastName').val(),
+                first_name: $('#newAuthFirstName').val(),
+                email_address: $('#newAuthEmail').val(),
+                phone: $('#newAuthPhone').val() || 'N/A',
+                address: $('#newAuthAddress').val() || '',
+                city: $('#newAuthCity').val() || '',
+                state: $('#newAuthState').val() || '',
+                zip: $('#newAuthZip').val() || '00000'
+            };
+            $.ajax({
+                url: apiAuthors, type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(authData),
+                success: function () {
+                    bootstrap.Modal.getInstance(document.getElementById('authorModal')).hide();
+                    alert('Thêm Tác giả thành công!');
+                    $('#newAuthLastName, #newAuthFirstName, #newAuthEmail').val('');
+                    $('#newAuthPhone, #newAuthAddress, #newAuthCity, #newAuthState, #newAuthZip').val('');
+                    loadAuthors();
+                },
+                error: () => alert('Lỗi khi thêm Tác giả!')
+            });
+        }
+    </script>
+</body>
+</html>
